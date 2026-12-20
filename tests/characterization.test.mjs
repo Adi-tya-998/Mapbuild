@@ -148,6 +148,7 @@ test('line drawing snaps to an existing endpoint and commits a separate line', (
   assert.notEqual(lines[1].id, lines[0].id);
   assert.deepEqual(lines[1].pts[0], [21, 21]);
   assert.deepEqual(lines[1].pts[1], [60, 60]);
+  assert.equal(lines[1].outline, 'black');
 });
 
 test('continuing a line from an endpoint creates a shared editable junction', () => {
@@ -212,7 +213,7 @@ test('Alt-dragging a line endpoint snaps it to another line endpoint and shares 
   assert.deepEqual(lineA.pts[1], [60, 50]);
   assert.deepEqual(lineB.pts[0], [60, 50]);
   assert.deepEqual(lineC.pts[0], [60, 50]);
-  assert.equal(lines[1].outline, 'black');`r`n});
+});
 
 test('extracted point and select handlers retain vertex insertion and movement behavior', () => {
   const original = floorRect();

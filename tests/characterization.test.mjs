@@ -70,6 +70,14 @@ test('project JSON preserves editable shape fields and rejects malformed input',
   assert.throws(() => parseProjectText('{broken'), ProjectParseError);
 });
 
+test('Corrode demo layout is a valid editable project', () => {
+  const fixture = JSON.parse(readFileSync(new URL('../src/features/projects/corrode-demo.json', import.meta.url), 'utf8'));
+  const parsed = parseProject(fixture);
+  assert.equal(parsed.skipped, 0);
+  assert.equal(parsed.doc.shapes.length, fixture.shapes.length);
+  assert.ok(parsed.doc.shapes.length > 0);
+});
+
 for (const file of readdirSync(new URL('../maps/', import.meta.url)).filter((name) => name.endsWith('.json'))) {
   test(`map fixture ${file} parses and round-trips without skipped shapes`, () => {
     const text = readFileSync(new URL(`../maps/${file}`, import.meta.url), 'utf8');

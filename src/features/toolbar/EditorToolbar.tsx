@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
 import { FilePlus, FolderOpen, ImageDown, Map as MapIcon, Maximize, Minus, Monitor, Moon, Plus, Redo2, Save, Sun, Undo2 } from 'lucide-react';
-import { openProjectFile, saveProjectFile } from '../projects';
+import { corrodeDemo, openProjectFile, saveProjectFile } from '../projects';
 import { fitTransform } from '../../lib/geometry';
 import { useEditorHistory } from '../../hooks/useEditorHistory';
 import { useEditorStore } from '../../stores/editorStore';
 import type { ThemeMode } from '../../lib/storage';
+import { parseProject } from '../../lib/validation';
 
 const NEXT_THEME: Record<ThemeMode, ThemeMode> = { system: 'light', light: 'dark', dark: 'system' };
 const THEME_ICON = { system: Monitor, light: Sun, dark: Moon } as const;
@@ -66,12 +67,18 @@ export function EditorToolbar({ onExport }: { onExport: () => void }) {
       <select
         className="form-select form-select-sm map-select"
         aria-label="Select an official VALORANT map"
-        title="Choose an official map (layouts can be added later)"
+        title="Corrode has a demo layout; other maps start with a blank sheet"
         value={selectedOfficialMap}
         onChange={(e) => {
           const map = e.target.value;
           setSelectedOfficialMap(map);
-          if (map) st().resetSheetForOfficialMap(map);
+          if (map === 'Corrode') {
+            const parsed = parseProject(corrodeDemo);
+            st().openDocument({ ...parsed.doc, name: 'Corrode' });
+            if (parsed.skipped > 0) st().showToast(`Corrode demo loaded; ${parsed.skipped} invalid map element${parsed.skipped === 1 ? ' was' : 's were'} skipped.`);
+          } else if (map) {
+            st().resetSheetForOfficialMap(map);
+          }
         }}
       >
         <option value="">Official maps…</option>

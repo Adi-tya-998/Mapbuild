@@ -233,7 +233,7 @@ export function updateSelectDrag(s: EditorState, p: XY, snappedPoint: XY, drag: 
   }
   const draggedShape = findShape(s.doc.shapes, drag.id);
   const isLineEndpoint = draggedShape?.type === 'line' && (drag.index === 0 || drag.index === draggedShape.pts.length - 1);
-  if (drag.free && isLineEndpoint && draggedShape?.type === 'line') {
+  if (isLineEndpoint && draggedShape?.type === 'line') {
     const connectedPoint = draggedShape.pts[drag.index];
     let targetPoint: Point = [snappedPoint.x, snappedPoint.y];
     let nearestDistance = HIT_PX / s.view.scale;

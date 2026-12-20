@@ -30,7 +30,7 @@ export const createDrawingSlice: StateCreator<EditorState, [], [], Slice> = (set
     const { draft, kind } = get();
     set({ draft: null });
     if (draft?.type === 'poly' && draft.pts.length >= 3) {
-      const shape = { id: createId(), type: 'poly' as const, kind, pts: draft.pts };
+      const shape = { id: createId(), type: 'poly' as const, kind, pts: draft.pts, outline: 'black' as const };
       if (kind === 'cut') get().cutoutArea(shape);
       else get().addShape(shape);
     }

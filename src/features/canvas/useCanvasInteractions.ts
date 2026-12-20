@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { RefObject } from 'react';
+import type { MutableRefObject, RefObject } from 'react';
 import { nearestEdge, snapValue, HIT_PX } from '../../lib/geometry';
 import { findShape, mapShape, useEditorStore } from '../../stores/editorStore';
 import type { XY } from '../../types/map';
@@ -13,7 +13,7 @@ import type { Drag } from '../../lib/editorInteraction';
  * Listeners are native (not Konva events) so pointer capture works and handlers always read fresh store state.
  * Coordinates are converted to map units through the current view transform, so objects never depend on window size.
  */
-export function useCanvasInteractions(hostRef: RefObject<HTMLDivElement>): void {
+export function useCanvasInteractions(hostRef: RefObject<HTMLDivElement>, quickMenuVertex?: MutableRefObject<XY | null>): void {
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
@@ -65,6 +65,13 @@ export function useCanvasInteractions(hostRef: RefObject<HTMLDivElement>): void 
       const p = toUnits(e);
       const sp = snapPoint(p);
       s.setCursor(sp, p);
+
+      if (quickMenuVertex?.current && (s.tool === 'line' || s.tool === 'poly')) {
+        const anchor = quickMenuVertex.current;
+        quickMenuVertex.current = null;
+        beginShapeDrawing(s, s.tool, anchor, anchor);
+        return;
+      }
 
       if (s.tool === 'select' && e.ctrlKey) {
         s.select(null);

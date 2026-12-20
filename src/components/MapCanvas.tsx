@@ -9,6 +9,7 @@ import { handleDroppedFile } from '../features/projects';
 import { loadImage } from '../lib/image';
 import { findShape, useEditorStore } from '../stores/editorStore';
 import { SHEET_SIZE } from '../types/map';
+import type { XY } from '../types/map';
 import { Toast } from '../shared';
 
 function useBackgroundImage(dataUrl: string | undefined) {
@@ -33,6 +34,7 @@ function useBackgroundImage(dataUrl: string | undefined) {
 export function MapCanvas() {
   const hostRef = useRef<HTMLDivElement>(null);
   const quickMenuRef = useRef<HTMLButtonElement>(null);
+  const quickMenuVertex = useRef<XY | null>(null);
   const [dropping, setDropping] = useState(false);
   const [fontTick, setFontTick] = useState(0);
   const [quickMenu, setQuickMenu] = useState<{ x: number; y: number } | null>(null);
@@ -86,7 +88,7 @@ export function MapCanvas() {
     };
   }, [quickMenu]);
 
-  useCanvasInteractions(hostRef);
+  useCanvasInteractions(hostRef, quickMenuVertex);
 
   // Track the available space. Object coordinates are in map units, so resizing never moves them.
   useEffect(() => {
@@ -130,6 +132,10 @@ export function MapCanvas() {
           event.preventDefault();
           return;
         }
+        const target = useEditorStore.getState().hoverTarget;
+        const shape = target?.part === 'vertex' ? findShape(useEditorStore.getState().doc.shapes, target.shapeId) : null;
+        const vertex = target?.part === 'vertex' && target.ring === 0 && target.index !== undefined ? shape?.pts[target.index] : undefined;
+        quickMenuVertex.current = vertex ? { x: vertex[0], y: vertex[1] } : null;
         openQuickMenu(event);
       }}
       aria-label="Map sheet, 360 by 360 units"

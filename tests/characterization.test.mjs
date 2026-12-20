@@ -111,7 +111,7 @@ test('line drawing snaps to an existing endpoint and commits a separate line', (
   });
   drawingHandlers.beginShapeDrawing(state, 'line', { x: 22, y: 21 }, { x: 20, y: 20 });
   assert.deepEqual(useEditorStore.getState().draft.a, { x: 21, y: 21 });
-  drawingHandlers.moveShapeDraft(useEditorStore.getState(), { x: 100, y: 100 }, { x: 100, y: 100 });
+  drawingHandlers.moveShapeDraft(useEditorStore.getState(), { x: 61, y: 60 }, { x: 61, y: 60 });
   drawingHandlers.finishShapeDraft(useEditorStore.getState());
 
   const lines = useEditorStore.getState().doc.shapes;
@@ -120,6 +120,28 @@ test('line drawing snaps to an existing endpoint and commits a separate line', (
   assert.equal(lines[1].type, 'line');
   assert.notEqual(lines[1].id, lines[0].id);
   assert.deepEqual(lines[1].pts[0], [21, 21]);
+  assert.deepEqual(lines[1].pts[1], [60, 60]);
+});
+
+test('Alt-dragging a line endpoint moves other line endpoints connected at that point', () => {
+  resetStore([
+    { id: 'line-a', type: 'line', kind: 'floor', pts: [[10, 10], [40, 40]] },
+    { id: 'line-b', type: 'line', kind: 'floor', pts: [[40, 40], [70, 40]] },
+    { id: 'line-c', type: 'line', kind: 'floor', pts: [[80, 80], [100, 80]] },
+  ]);
+  selectHandlers.updateSelectDrag(
+    useEditorStore.getState(),
+    { x: 55, y: 50 },
+    { x: 55, y: 50 },
+    { mode: 'vertex', id: 'line-a', index: 1, free: true },
+    { snap: false, alt: true, gridSize: 2 },
+    snapValue,
+  );
+  const [lineA, lineB, lineC] = useEditorStore.getState().doc.shapes;
+  assert.deepEqual(lineA.pts[1], [55, 50]);
+  assert.deepEqual(lineB.pts[0], [55, 50]);
+  assert.deepEqual(lineB.pts[1], [70, 40]);
+  assert.deepEqual(lineC.pts, [[80, 80], [100, 80]]);
 });
 
 test('extracted point and select handlers retain vertex insertion and movement behavior', () => {

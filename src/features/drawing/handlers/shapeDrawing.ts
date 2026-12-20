@@ -88,7 +88,9 @@ export function moveShapeDraft(s: EditorState, point: XY, snappedPoint: XY): boo
     return true;
   }
   if (s.draft?.type === 'line') {
-    s.setDraft({ type: 'line', a: s.draft.a, b: snappedPoint });
+    const endpoint = nearestLineEndpoint(s.doc.shapes, point, s.view.scale);
+    const end = endpoint ? { x: endpoint.point[0], y: endpoint.point[1] } : snappedPoint;
+    s.setDraft({ type: 'line', a: s.draft.a, b: end });
     return true;
   }
   if (s.draft?.type === 'curve') {

@@ -231,6 +231,26 @@ export function updateSelectDrag(s: EditorState, p: XY, snappedPoint: XY, drag: 
     s.liveEdit((doc) => mapShape(doc, drag.id, (shape) => rotateShape(drag.original, drag.center, angle)));
     return;
   }
+  const draggedShape = findShape(s.doc.shapes, drag.id);
+  const isLineEndpoint = draggedShape?.type === 'line' && (drag.index === 0 || drag.index === draggedShape.pts.length - 1);
+  if (drag.free && isLineEndpoint && draggedShape?.type === 'line') {
+    const connectedPoint = draggedShape.pts[drag.index];
+    s.liveEdit((doc) => ({
+      ...doc,
+      shapes: doc.shapes.map((shape) => {
+        if (shape.type !== 'line') return shape;
+        let changed = false;
+        const pts = shape.pts.map((point, index) => {
+          const isEndpoint = index === 0 || index === shape.pts.length - 1;
+          const connected = isEndpoint && point[0] === connectedPoint[0] && point[1] === connectedPoint[1];
+          if (connected) changed = true;
+          return connected ? [snappedPoint.x, snappedPoint.y] as Point : point;
+        });
+        return changed ? { ...shape, pts } : shape;
+      }),
+    }));
+    return;
+  }
   s.liveEdit((doc) => mapShape(doc, drag.id, (shape) => {
     if (shape.type === 'circle' && drag.free && drag.index === 1) {
       const polygon = circleAsPolygon(shape);

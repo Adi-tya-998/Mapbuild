@@ -29,7 +29,7 @@ function nearestBoundary(shape: MapObject, p: XY): { distance: number; point: Po
   }
   if ((shape.edgeOutlines?.[0] ?? shape.outline) === 'none') return null;
   const hit = nearestPathEdge(shape.pts, p, false);
-  return hit ? { distance: hit.d, point: [hit.x, hit.y], t: hit.t } : null;
+  return hit ? { distance: hit.d, point: [hit.x, hit.y], edgeIndex: hit.i, t: hit.t } : null;
 }
 
 function shapeUnderBrush(shape: MapObject, p: XY, radius: number): boolean {
@@ -93,7 +93,7 @@ function eraseBoundaryHits(
   for (const [id] of paths) if (!currentIds.has(id)) paths.set(id, { activePath: false });
   for (const { shape, edge } of hits) {
     const previous = paths.get(shape.id);
-    if (edge.edgeIndex !== undefined && edge.t !== undefined) {
+    if (edge.edgeIndex !== undefined && edge.t !== undefined && (shape.type === 'poly' || shape.type === 'rect' || shape.type === 'line' || shape.type === 'curve')) {
       const continueSameEdge = previous?.activePath && previous.edgeIndex === edge.edgeIndex;
       s.addPolygonEdgeGap(shape.id, edge.edgeIndex, edge.t, continueSameEdge ? previous.lastT : undefined);
       paths.set(shape.id, { activePath: true, edgeIndex: edge.edgeIndex, lastT: edge.t });

@@ -42,7 +42,8 @@ export const createEraserSlice: StateCreator<EditorState, [], [], Slice> = (set,
   },
   addPolygonEdgeGap: (id, edgeIndex, t, previousT) => {
     get().liveEdit((doc) => mapShape(doc, id, (shape) => {
-      if ((shape.type !== 'poly' && shape.type !== 'rect') || edgeIndex < 0 || edgeIndex >= shape.pts.length) return shape;
+      const closed = shape.type === 'poly' || shape.type === 'rect';
+      if ((!closed && shape.type !== 'line' && shape.type !== 'curve') || edgeIndex < 0 || edgeIndex >= (closed ? shape.pts.length : shape.pts.length - 1)) return shape;
       if ((shape.edgeOutlines?.[edgeIndex] ?? shape.outline) === 'none') return shape;
       const a = shape.pts[edgeIndex];
       const b = shape.pts[(edgeIndex + 1) % shape.pts.length];
@@ -68,15 +69,16 @@ export const createEraserSlice: StateCreator<EditorState, [], [], Slice> = (set,
   },
   finalizePolygonEdgeGaps: (id) => {
     const current = findShape(get().doc.shapes, id);
-    if (!current || (current.type !== 'poly' && current.type !== 'rect') || !current.edgeGaps?.some((gaps) => gaps.length)) return;
+    if (!current || !current.edgeGaps?.some((gaps) => gaps.length)) return;
     get().liveEdit((doc) => mapShape(doc, id, (shape) => {
-      if ((shape.type !== 'poly' && shape.type !== 'rect') || !shape.edgeGaps?.some((gaps) => gaps.length)) return shape;
+      const closed = shape.type === 'poly' || shape.type === 'rect';
+      if ((!closed && shape.type !== 'line' && shape.type !== 'curve') || !shape.edgeGaps?.some((gaps) => gaps.length)) return shape;
       const pts: Point[] = [shape.pts[0]];
       const edgeOutlines: EdgeOutline[] = [];
       const edgeWidths: number[] = [];
-      const lastOriginalEdge = shape.pts.length - 1;
+      const lastOriginalEdge = closed ? shape.pts.length - 1 : shape.pts.length - 2;
 
-      for (let i = 0; i < shape.pts.length; i++) {
+      for (let i = 0; i <= lastOriginalEdge; i++) {
         const a = shape.pts[i];
         const b = shape.pts[(i + 1) % shape.pts.length];
         const dx = b[0] - a[0];
@@ -89,7 +91,7 @@ export const createEraserSlice: StateCreator<EditorState, [], [], Slice> = (set,
           edgeWidths.push(width);
           const endpoint: Point = [a[0] + dx * t, a[1] + dy * t];
           // Do not duplicate the first point at the end; the polygon closes back to it.
-          if (i !== lastOriginalEdge || t < 1 - 1e-5) pts.push(endpoint);
+          if (!closed || i !== lastOriginalEdge || t < 1 - 1e-5) pts.push(endpoint);
         };
 
         let cursor = 0;
@@ -105,7 +107,7 @@ export const createEraserSlice: StateCreator<EditorState, [], [], Slice> = (set,
 
       return {
         ...shape,
-        type: 'poly',
+        ...(closed ? { type: 'poly' as const } : {}),
         pts,
         edgeOutlines,
         edgeWidths,

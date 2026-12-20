@@ -74,14 +74,16 @@ function ShapeContent({ s }: { s: MapObject }) {
     </>;
   }
   if (s.type === 'line' || s.type === 'curve') {
-    const points = flatten(s.pts);
     const outline = outlineFor(0, 'white');
     const outlineWidth = widthFor(0);
-    if (outline === 'none') return <SurfaceErasures erasures={s.erasures} kind={s.kind} />;
-    if (outline === 'black') return <><Line points={points} stroke="#1d1d1d" strokeWidth={outlineWidth} lineCap="round" lineJoin="round" tension={s.type === 'curve' ? 0.5 : 0} perfectDrawEnabled={false} /><SurfaceErasures erasures={s.erasures} kind={s.kind} /></>;
     return <>
-      <Line points={points} stroke="rgba(25,35,38,.8)" strokeWidth={outlineWidth + 0.8} lineCap="round" lineJoin="round" tension={s.type === 'curve' ? 0.5 : 0} perfectDrawEnabled={false} />
-      <Line points={points} stroke="#ffffff" strokeWidth={outlineWidth} lineCap="round" lineJoin="round" tension={s.type === 'curve' ? 0.5 : 0} perfectDrawEnabled={false} />
+      {s.pts.slice(0, -1).map((p, i) => splitEdge(p, s.pts[i + 1], s.edgeGaps?.[i]).map((segment, j) => {
+        const edgeOutline = s.edgeOutlines?.[i] ?? outline;
+        if (edgeOutline === 'none') return null;
+        const edgeWidth = s.edgeWidths?.[i] ?? outlineWidth;
+        const stroke = edgeOutline === 'black' ? '#1d1d1d' : edgeOutline === 'white' ? '#ffffff' : 'rgba(25,35,38,.8)';
+        return <Line key={`${i}-${j}`} points={flatten(segment)} stroke={stroke} strokeWidth={edgeOutline === 'white' ? edgeWidth : edgeOutline === 'black' ? edgeWidth : edgeWidth + 0.8} lineCap="round" lineJoin="round" perfectDrawEnabled={false} />;
+      }))}
       <SurfaceErasures erasures={s.erasures} kind={s.kind} />
     </>;
   }

@@ -99,6 +99,33 @@ test('extracted shape drawing handler starts, updates, and commits a rectangle d
   const shape = useEditorStore.getState().doc.shapes[0];
   assert.equal(shape.type, 'rect');
   assert.deepEqual(shape.pts, [[10, 20], [80, 20], [80, 90], [10, 90]]);
+  assert.equal(shape.outline, 'black');
+});
+
+test('new polygon, circle, line, and curve shapes default to black outlines', () => {
+  resetStore();
+  let state = useEditorStore.getState();
+  state.setDraft({ type: 'poly', pts: [[0, 0], [20, 0], [20, 20]] });
+  state.finishPolygon();
+
+  state = useEditorStore.getState();
+  drawingHandlers.beginShapeDrawing(state, 'circle', { x: 30, y: 30 }, { x: 30, y: 30 });
+  drawingHandlers.moveShapeDraft(useEditorStore.getState(), { x: 50, y: 50 }, { x: 50, y: 50 });
+  drawingHandlers.finishShapeDraft(useEditorStore.getState());
+
+  state = useEditorStore.getState();
+  drawingHandlers.beginShapeDrawing(state, 'line', { x: 60, y: 60 }, { x: 60, y: 60 });
+  drawingHandlers.moveShapeDraft(useEditorStore.getState(), { x: 80, y: 80 }, { x: 80, y: 80 });
+  drawingHandlers.finishShapeDraft(useEditorStore.getState());
+
+  state = useEditorStore.getState();
+  drawingHandlers.beginShapeDrawing(state, 'curve', { x: 90, y: 90 }, { x: 90, y: 90 });
+  drawingHandlers.moveShapeDraft(useEditorStore.getState(), { x: 110, y: 110 }, { x: 110, y: 110 });
+  drawingHandlers.finishShapeDraft(useEditorStore.getState());
+
+  assert.deepEqual(useEditorStore.getState().doc.shapes.map((shape) => [shape.type, shape.outline]), [
+    ['poly', 'black'], ['circle', 'black'], ['line', 'black'], ['curve', 'black'],
+  ]);
 });
 
 test('line drawing snaps to an existing endpoint and commits a separate line', () => {
@@ -120,6 +147,7 @@ test('line drawing snaps to an existing endpoint and commits a separate line', (
   assert.equal(lines[1].type, 'line');
   assert.notEqual(lines[1].id, lines[0].id);
   assert.deepEqual(lines[1].pts[0], [21, 21]);
+  assert.equal(lines[1].outline, 'black');
 });
 
 test('extracted point and select handlers retain vertex insertion and movement behavior', () => {

@@ -235,6 +235,20 @@ export function updateSelectDrag(s: EditorState, p: XY, snappedPoint: XY, drag: 
   const isLineEndpoint = draggedShape?.type === 'line' && (drag.index === 0 || drag.index === draggedShape.pts.length - 1);
   if (drag.free && isLineEndpoint && draggedShape?.type === 'line') {
     const connectedPoint = draggedShape.pts[drag.index];
+    let targetPoint: Point = [snappedPoint.x, snappedPoint.y];
+    let nearestDistance = HIT_PX / s.view.scale;
+    for (const shape of s.doc.shapes) {
+      if (shape.type !== 'line') continue;
+      for (const index of [0, shape.pts.length - 1]) {
+        const candidate = shape.pts[index];
+        if (candidate[0] === connectedPoint[0] && candidate[1] === connectedPoint[1]) continue;
+        const distance = Math.hypot(p.x - candidate[0], p.y - candidate[1]);
+        if (distance <= nearestDistance) {
+          targetPoint = candidate;
+          nearestDistance = distance;
+        }
+      }
+    }
     s.liveEdit((doc) => ({
       ...doc,
       shapes: doc.shapes.map((shape) => {
@@ -244,7 +258,7 @@ export function updateSelectDrag(s: EditorState, p: XY, snappedPoint: XY, drag: 
           const isEndpoint = index === 0 || index === shape.pts.length - 1;
           const connected = isEndpoint && point[0] === connectedPoint[0] && point[1] === connectedPoint[1];
           if (connected) changed = true;
-          return connected ? [snappedPoint.x, snappedPoint.y] as Point : point;
+          return connected ? targetPoint : point;
         });
         return changed ? { ...shape, pts } : shape;
       }),

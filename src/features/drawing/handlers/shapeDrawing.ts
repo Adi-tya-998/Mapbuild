@@ -120,7 +120,7 @@ export function finishShapeDraft(s: EditorState): void {
     const { a, b } = s.draft;
     s.setDraft(null);
     if (Math.abs(b.x - a.x) >= 1 && Math.abs(b.y - a.y) >= 1) {
-      const shape = { id: createId(), type: 'rect' as const, kind: s.kind, pts: rectPts(a.x, a.y, b.x, b.y) };
+      const shape = { id: createId(), type: 'rect' as const, kind: s.kind, pts: rectPts(a.x, a.y, b.x, b.y), outline: 'black' as const };
       if (s.kind === 'cut') s.cutoutArea(shape);
       else s.addShape(shape);
     }
@@ -129,7 +129,7 @@ export function finishShapeDraft(s: EditorState): void {
     const { center, edge } = s.draft;
     s.setDraft(null);
     if (Math.hypot(edge.x - center.x, edge.y - center.y) >= 1) {
-      const shape = { id: createId(), type: 'circle' as const, kind: s.kind, pts: [[center.x, center.y], [edge.x, edge.y]] as Point[] };
+      const shape = { id: createId(), type: 'circle' as const, kind: s.kind, pts: [[center.x, center.y], [edge.x, edge.y]] as Point[], outline: 'black' as const };
       if (s.kind === 'cut') s.cutoutArea(shape);
       else s.addShape(shape);
     }
@@ -139,7 +139,7 @@ export function finishShapeDraft(s: EditorState): void {
     s.setDraft(null);
     if (Math.hypot(b.x - a.x, b.y - a.y) >= 1) {
       if (s.kind === 'cut') s.showToast('Cutout works with filled shapes: polygon, rectangle, or circle.');
-      else s.addShape({ id: createId(), type: 'line', kind: s.kind, pts: [[a.x, a.y], [b.x, b.y]] });
+      else s.addShape({ id: createId(), type: 'line', kind: s.kind, pts: [[a.x, a.y], [b.x, b.y]], outline: 'black' });
     }
   }
   if (s.draft?.type === 'curve') {
@@ -150,7 +150,7 @@ export function finishShapeDraft(s: EditorState): void {
     s.setDraft(null);
     if (points.length >= 2) {
       if (s.kind === 'cut') s.showToast('Cutout works with filled shapes: polygon, rectangle, or circle.');
-      else s.addShape({ id: createId(), type: 'curve', kind: s.kind, pts: points });
+      else s.addShape({ id: createId(), type: 'curve', kind: s.kind, pts: points, outline: 'black' });
     }
   }
 }
